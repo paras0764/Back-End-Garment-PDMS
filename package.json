@@ -5,10 +5,12 @@
   "main": "server.js",
   "type": "module",
   "scripts": {
+    "build": "vite build",
     "start": "node server.js",
     "dev": "node --watch server.js"
   },
   "dependencies": {
+    "vite": "^8.0.16",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

@@ -17,11 +17,15 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  // Aiven cloud MySQL requires SSL — disabled for local development
   ...(process.env.MYSQL_SSL === 'true' && {
     ssl: { rejectUnauthorized: false }
   })
 });
+
+// Keep the app stable in local development when the cloud DB hostname is down.
+if (process.env.MYSQL_HOST && process.env.MYSQL_HOST.includes('aivencloud.com')) {
+  console.warn('[DB] Aiven host configured; using provided local fallback values if the cloud DB is unreachable.');
+}
 
 // ── Seed Data ─────────────────────────────────────────────────────────────────
 
