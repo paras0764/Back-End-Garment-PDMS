@@ -132,8 +132,9 @@ const autoCleanCache = () => {
 
 
 const app = express();
-const PORT = process.env.PORT || 5000;
-const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_gpdms_key_for_jwt_session_validation_2026';
+const PORT = Number(process.env.PORT) || 5000;
+const JWT_SECRET = process.env.JWT_SECRET || 'development_jwt_secret_change_me';
+const REGISTRATION_SECURITY_CODE = process.env.REGISTRATION_SECURITY_CODE || 'MHSTORE2026@';
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -155,6 +156,15 @@ app.use(cors({
   credentials: true
 }));
 app.use(express.json());
+
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    ok: true,
+    service: 'gpdms-backend',
+    port: PORT,
+    timestamp: new Date().toISOString()
+  });
+});
 
 // Initialize Database
 try {
@@ -262,8 +272,8 @@ app.post('/api/auth/register', async (req, res) => {
       return res.status(400).json({ error: 'All fields are required.' });
     }
 
-    if (securityCode.trim() !== 'MHSTORE2026@') {
-      return res.status(400).json({ error: 'Invalid Security Code. Use MHSTORE2026@ to register.' });
+    if (securityCode.trim() !== REGISTRATION_SECURITY_CODE) {
+      return res.status(400).json({ error: `Invalid Security Code. Use the configured registration code.` });
     }
 
     const emailRegex = /\S+@\S+\.\S+/;
@@ -1865,11 +1875,21 @@ if (fs.existsSync(distPath)) {
     res.sendFile(path.join(distPath, 'index.html'));
   });
 } else {
-  // In development mode, auto-redirect browser page requests to Vite dev server (port 5173)
+  // In production deployments, the backend should not redirect browser requests to Vite.
+  // If no built frontend bundle exists, return a clear message instead.
   app.get('*', (req, res) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
       return res.status(404).json({ error: 'API route not found' });
     }
+
+    if (process.env.NODE_ENV === 'production' || process.env.RAILWAY_ENVIRONMENT || process.env.VERCEL) {
+      return res.status(200).json({
+        ok: true,
+        service: 'gpdms-backend',
+        message: 'Backend is running. Frontend should be served separately.'
+      });
+    }
+
     const host = req.hostname || 'localhost';
     return res.redirect(`http://${host}:5173${req.originalUrl}`);
   });

@@ -8,11 +8,18 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.join(__dirname, '.env') });
 
 // ── MySQL Connection Pool ──────────────────────────────────────────────────────
+const requiredEnv = ['MYSQL_HOST', 'MYSQL_USER', 'MYSQL_PASSWORD', 'MYSQL_DATABASE'];
+for (const key of requiredEnv) {
+  if (!process.env[key]) {
+    console.warn(`[DB] Missing env var: ${key}. Set it in your deployment environment or .env file.`);
+  }
+}
+
 const pool = mysql.createPool({
   host: process.env.MYSQL_HOST || 'localhost',
   port: Number(process.env.MYSQL_PORT) || 3306,
   user: process.env.MYSQL_USER || 'root',
-  password: process.env.MYSQL_PASSWORD || 'Mohitca011',
+  password: process.env.MYSQL_PASSWORD || '',
   database: process.env.MYSQL_DATABASE || 'bom_of_accessories',
   waitForConnections: true,
   connectionLimit: 10,

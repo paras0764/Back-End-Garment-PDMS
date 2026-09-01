@@ -36,3 +36,7 @@ cache/
 
 # Scratch/test scripts
 scratch/
+
+# Temporary files
+*.tmp
+*.temp
