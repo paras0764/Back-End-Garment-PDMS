@@ -5,8 +5,8 @@ async function main() {
     host: 'localhost',
     port: 3306,
     user: 'root',
-    password: 'Mohitca0011',
-    database: 'newdata'
+    password: 'Mohitca011',
+    database: 'bom_of_accessories',
   });
 
   try {
