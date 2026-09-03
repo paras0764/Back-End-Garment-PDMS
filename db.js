@@ -24,9 +24,9 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  ...(process.env.MYSQL_SSL === 'true' && {
-    ssl: { rejectUnauthorized: false }
-  })
+  ssl: process.env.MYSQL_SSL === 'true'
+  ? { rejectUnauthorized: false }
+  : undefined
 });
 
 // Keep the app stable in local development when the cloud DB hostname is down.
